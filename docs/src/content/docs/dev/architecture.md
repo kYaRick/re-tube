@@ -20,30 +20,31 @@ description: How the Re-Tube source is organized.
 
 ```
 src/
-  core/        config, settings, selectors, runtime, DOM helpers
-  features/    one folder per feature: index.ts + style.css
-  ui/          settings panel, toast, shortcuts, diagnostics
+  core/        config, settings, presets, flags, runtime loop, DOM helpers
+  ui/          settings panel, command palette, subscriptions window
+  styles/      Fluent & classic layout theme CSS
+  features/    feature contract directory (ready for stage 3 split)
   main.ts      entry point
-legacy/        v2.9.0 single-file script
-tests/         unit (Vitest) and e2e (Playwright)
+legacy/        v2.9.0 single-file baseline kept for comparison tests
+tests/         unit (Vitest), e2e (Playwright), and live checks
 docs/          this site
 ```
 
 ## 🔄 Migration status
 
-The v2.9.0 script runs unchanged from `legacy/` through `src/main.ts`.
-Features move into `src/features/` one at a time. When a feature moves, its code leaves the legacy file in the same commit, and the e2e tests must give the same result.
+All features now run natively from TypeScript modules under `src/core/` and `src/ui/` via `src/main.ts`.
+The `legacy/youtube-classic-plus.user.js` file stays as the v2.9.0 reference baseline for E2E comparison tests until each domain moves into `src/features/<name>/`.
 
 ## ⚙️ Runtime
 
-1. At `document-start`, the classic-layout feature locks YouTube experiment flags. This must run before YouTube reads them.
-2. Settings load from `localStorage` and pass through `normalizeSettings` (migrations by `_v`).
-3. A `MutationObserver` and a `ResizeObserver` schedule a pass. Each pass calls `pass()` on every feature in the order of `src/features/index.ts`.
-4. Each hook runs inside `try/catch`. An error in one feature goes to diagnostics and does not stop the others.
+1. At `document-start`, `initFlags()` locks YouTube experiment flags before YouTube reads them.
+2. Settings load from `localStorage` via `loadSettings()` (migrations by `_v`) and apply root CSS classes.
+3. A `MutationObserver` and a `ResizeObserver` schedule a debounced idle pass in `src/core/runtime.ts`.
+4. Each step runs inside `try/catch`. Errors and per-step timings go to `collectDiagnostics()` without stopping other steps.
 
 ## 🎯 Selectors
 
-All YouTube CSS selectors live in `src/core/selectors.ts`. When YouTube changes its markup, start there. "Copy diagnostics" reports how many elements each selector matches.
+YouTube CSS selectors currently live alongside their steps in `src/core/runtime.ts`, `src/core/config.ts`, and `src/ui/`. Centralizing them into `src/core/selectors.ts` with selector match counts in diagnostics is planned on the [roadmap](../../roadmap/).
 
 ## 📌 Rules
 

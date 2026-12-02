@@ -5,6 +5,7 @@ description: Install Re-Tube in Violentmonkey, Tampermonkey or the Custom script
 
 import { Aside, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
+import QuickInstall from '../../components/QuickInstall.astro';
 import enhancer from '../../assets/screens/enhancer-custom-script.png';
 
 Re-Tube (Restore YouTube) is a userscript. It runs in any of these hosts:
@@ -18,6 +19,8 @@ Re-Tube (Restore YouTube) is a userscript. It runs in any of these hosts:
 <Aside type="caution" title="One copy only">
 Turn on Re-Tube in one host only. Two copies on one page conflict, and the layout and the settings window do not work correctly.
 </Aside>
+
+<QuickInstall lang="en" />
 
 ## 🚀 Steps
 
@@ -54,7 +57,7 @@ If the script does not run, open the Tampermonkey details page in the browser ex
 
 <Steps>
 
-1. Open [retube.user.js](https://github.com/kYaRick/re-tube/releases/latest/download/retube.user.js) and copy all of its text.
+1. Press **Copy latest script** (or run the terminal one-liner) above. Manual fallback: open [retube.user.js](https://github.com/kYaRick/re-tube/releases/latest/download/retube.user.js) and copy all text.
 2. Open the Enhancer for YouTube options and go to **Custom script**.
 3. Paste the text into the field and press **Save**.
 4. Select **Automatically execute the script when YouTube is loaded in a tab**.
@@ -63,7 +66,12 @@ If the script does not run, open the Tampermonkey details page in the browser ex
 
 </Steps>
 
-<Image src={enhancer} alt="The Custom script card in the Enhancer for YouTube options, with the Re-Tube code and the automatic run option selected" />
+<Image
+  src={enhancer}
+  widths={[480, 960]}
+  sizes="(max-width: 50rem) 100vw, 720px"
+  alt="The Custom script card in the Enhancer for YouTube options, with the Re-Tube code and the automatic run option selected"
+/>
 
 <Aside type="caution" title="No automatic updates">
 Enhancer keeps a copy of the code. When a new Re-Tube version comes out, paste the new `retube.user.js` again and press **Save**. Your settings stay.

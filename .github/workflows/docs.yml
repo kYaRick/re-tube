@@ -3,7 +3,14 @@ name: Docs
 on:
   push:
     branches: [main]
-    paths: ["docs/**", "assets/**", ".github/workflows/docs.yml"]
+    paths:
+      - "docs/**"
+      - "assets/**"
+      - "src/**"
+      - "package.json"
+      - "vite.config.ts"
+      - "scripts/copy-userscript-to-docs.ts"
+      - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 permissions:
@@ -31,7 +38,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-bun-
       - run: bun install --frozen-lockfile
-      - run: bun run --cwd docs build
+      - run: bun run docs:build
       - uses: actions/upload-pages-artifact@v4
         with:
           path: docs/dist

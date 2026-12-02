@@ -39,10 +39,10 @@ Re-Tube is a userscript. It runs in any of these hosts:
 | --- | --- | --- |
 | [Violentmonkey](https://violentmonkey.github.io/) | Open [`retube.user.js`](https://github.com/kYaRick/re-tube/releases/latest/download/retube.user.js) and confirm | ✅ Yes |
 | [Tampermonkey](https://www.tampermonkey.net/) | Open [`retube.user.js`](https://github.com/kYaRick/re-tube/releases/latest/download/retube.user.js) and press **Install** | ✅ Yes |
-| [Enhancer for YouTube](https://www.mrfdev.com/enhancer-for-youtube) | Paste the code into **Custom script**, save, select automatic run, reload YouTube | ❌ No, paste each new version |
+| [Enhancer for YouTube](https://www.mrfdev.com/enhancer-for-youtube) | Copy in 1 click on the [Install](https://kyarick.github.io/re-tube/install/) page (or terminal one-liner), paste into **Custom script**, save, reload YouTube | ❌ No, paste each new version |
 
 On YouTube, press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> for settings. Turn on Re-Tube in one host only: two copies conflict.
-Step-by-step guide with screenshots: [Install](https://kyarick.github.io/re-tube/install/).
+Step-by-step guide with 1-click copy, terminal one-liner, and screenshots: [Install](https://kyarick.github.io/re-tube/install/).
 
 Upgrading from "YouTube Classic+"? Re-Tube replaces it and keeps your settings.
 

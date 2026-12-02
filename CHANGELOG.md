@@ -4,6 +4,20 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
+### Added
+- Quick install card on the Install page with 1-click `.user.js` install, 1-click **Copy latest script** (same-origin `retube.user.js` for Enhancer for YouTube), and terminal one-liners for PowerShell, macOS, and Linux.
+- Theme-aware light and dark settings screenshots (`settings-light.png` / `settings-dark.png`) on the home and settings pages.
+- Native click-to-zoom screenshot lightbox on documentation pages.
+- Subtle Hero ambient glow, updated Hero action buttons, and responsive `widths`/`sizes` attributes for documentation images.
+
+### Fixed
+- Fixed `<kbd>` alignment and border contrast on the documentation site (prevented Starlight's vertical stack spacing from shifting adjacent keys like `Ctrl+K` downward).
+- Updated Architecture docs (English and Ukrainian) to match the active modular TypeScript runtime instead of the old `legacy/` runner description.
+
+## [0.1.0]
+
 ### Added
 - Install guide for Violentmonkey, Tampermonkey and the Custom script of Enhancer for YouTube.
 - Watch page screenshot (mock page, made-up channels) in the README and the docs.
@@ -26,7 +40,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 ### Changed
 - Passes run when the browser is idle, and skip changes made by ReTube itself. A failing step no longer stops the others.
 
-- The v2.9.0 script lives in `legacy/` and runs unchanged from the new build until its features move to `src/features/`.
+- All features run from TypeScript modules under `src/core/` and `src/ui/`; `legacy/youtube-classic-plus.user.js` is kept as the v2.9.0 comparison baseline.
 
 ## [2.9.0]
 

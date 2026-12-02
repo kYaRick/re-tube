@@ -36,6 +36,9 @@ export default defineConfig({
       title: 'Re-Tube',
       logo: { src: './src/assets/logo.svg' },
       favicon: '/favicon.svg',
+      components: {
+        Footer: './src/components/FooterWithLightbox.astro',
+      },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/kYaRick/re-tube' }],
       editLink: { baseUrl: 'https://github.com/kYaRick/re-tube/edit/main/docs/' },
       defaultLocale: 'root',

@@ -11,18 +11,20 @@ hero:
     - text: Install
       link: install/
       icon: right-arrow
-    - text: See the features
-      link: features/
+    - text: Direct .user.js
+      link: https://github.com/kYaRick/re-tube/releases/latest/download/retube.user.js
+      icon: external
       variant: secondary
-    - text: GitHub
-      link: https://github.com/kYaRick/re-tube
-      icon: github
+    - text: Features
+      link: features/
       variant: minimal
 ---
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
-import settings from '../../assets/screens/settings-dark.png';
+import ThemedImage from '../../components/ThemedImage.astro';
+import settingsDark from '../../assets/screens/settings-dark.png';
+import settingsLight from '../../assets/screens/settings-light.png';
 import watch from '../../assets/screens/watch-dark.png';
 
 <CardGrid>
@@ -46,13 +48,23 @@ import watch from '../../assets/screens/watch-dark.png';
   </Card>
 </CardGrid>
 
-## 🎬 The watch page, restored
+## The watch page, restored
 
-<Image src={watch} alt="A watch page with Re-Tube: comments under the video with creator and hearted highlights, recommendations on the right" />
+<Image
+  src={watch}
+  widths={[480, 960, 1440]}
+  sizes="(max-width: 50rem) 100vw, 1080px"
+  alt="A watch page with Re-Tube: comments under the video with creator and hearted highlights, recommendations on the right"
+/>
 
-## ⚙️ One window for everything
+## One window for everything
 
-<Image src={settings} alt="The Re-Tube settings window" />
+<ThemedImage
+  dark={settingsDark}
+  light={settingsLight}
+  sizes="(max-width: 50rem) 100vw, 1080px"
+  alt="The Re-Tube settings window"
+/>
 
 <CardGrid>
   <LinkCard title="Settings" href="settings/" description="Sections, search and shortcuts" />

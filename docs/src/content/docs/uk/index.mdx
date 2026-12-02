@@ -11,18 +11,20 @@ hero:
     - text: Встановити
       link: install/
       icon: right-arrow
+    - text: Прямий .user.js
+      link: https://github.com/kYaRick/re-tube/releases/latest/download/retube.user.js
+      icon: external
+      variant: secondary
     - text: Можливості
       link: features/
-      variant: secondary
-    - text: GitHub
-      link: https://github.com/kYaRick/re-tube
-      icon: github
       variant: minimal
 ---
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
-import settings from '../../../assets/screens/settings-dark.png';
+import ThemedImage from '../../../components/ThemedImage.astro';
+import settingsDark from '../../../assets/screens/settings-dark.png';
+import settingsLight from '../../../assets/screens/settings-light.png';
 import watch from '../../../assets/screens/watch-dark.png';
 
 <CardGrid>
@@ -46,13 +48,23 @@ import watch from '../../../assets/screens/watch-dark.png';
   </Card>
 </CardGrid>
 
-## 🎬 Сторінка відео, як раніше
+## Сторінка відео, як раніше
 
-<Image src={watch} alt="Сторінка відео з Re-Tube: коментарі під відео з підсвіткою автора і відзначених коментарів, рекомендації праворуч" />
+<Image
+  src={watch}
+  widths={[480, 960, 1440]}
+  sizes="(max-width: 50rem) 100vw, 1080px"
+  alt="Сторінка відео з Re-Tube: коментарі під відео з підсвіткою автора і відзначених коментарів, рекомендації праворуч"
+/>
 
-## ⚙️ Одне вікно для всього
+## Одне вікно для всього
 
-<Image src={settings} alt="Вікно налаштувань Re-Tube" />
+<ThemedImage
+  dark={settingsDark}
+  light={settingsLight}
+  sizes="(max-width: 50rem) 100vw, 1080px"
+  alt="Вікно налаштувань Re-Tube"
+/>
 
 <CardGrid>
   <LinkCard title="Налаштування" href="settings/" description="Розділи, пошук та гарячі клавіші" />

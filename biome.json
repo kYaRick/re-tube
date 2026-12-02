@@ -2,7 +2,16 @@
   "$schema": "https://biomejs.dev/schemas/2.6.3/schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
-    "includes": ["**", "!legacy", "!dist", "!docs/.astro", "!docs/dist", "!**/*.md", "!**/*.mdx"]
+    "includes": [
+      "**",
+      "!legacy",
+      "!dist",
+      "!docs/.astro",
+      "!docs/dist",
+      "!docs/public/retube.user.js",
+      "!**/*.md",
+      "!**/*.mdx"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

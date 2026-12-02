@@ -1,6 +1,6 @@
 {
   "name": "retube",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Classic YouTube watch layout with Fluent-style cards, comment tools, feed clean-up and a responsive grid",
   "license": "GPL-3.0-only",
@@ -20,8 +20,9 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "icons": "bun scripts/icons.ts",
-    "docs:dev": "bun run --cwd docs dev",
-    "docs:build": "bun run --cwd docs build"
+    "docs:sync": "bun scripts/copy-userscript-to-docs.ts",
+    "docs:dev": "bun run build && bun run docs:sync && bun run --cwd docs dev",
+    "docs:build": "bun run build && bun run docs:sync && bun run --cwd docs build"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.3",

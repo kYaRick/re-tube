@@ -51,15 +51,15 @@ icons:
 
 # Documentation site: local preview
 docs:
-    bun run --cwd docs dev
+    bun run docs:dev
 
 # Documentation site: static build in docs/dist
 docs-build:
-    bun run --cwd docs build
+    bun run docs:build
 
 # Remove build, Astro cache and test artifacts
 clean:
-    bun -e "import { rmSync } from 'node:fs'; for (const p of ['dist', 'docs/dist', 'docs/.astro', 'test-results', 'playwright-report']) rmSync(p, { recursive: true, force: true });"
+    bun -e "import { rmSync } from 'node:fs'; for (const p of ['dist', 'docs/dist', 'docs/.astro', 'docs/public/retube.user.js', 'test-results', 'playwright-report']) rmSync(p, { recursive: true, force: true });"
 
 # Remove all generated artifacts including node_modules
 clean-all: clean

@@ -1,0 +1,180 @@
+---
+import pkg from '../../../package.json';
+
+interface Props {
+  lang?: 'en' | 'uk';
+}
+
+const { lang = 'en' } = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const scriptPath = `${base}retube.user.js`;
+const releaseUrl = 'https://github.com/kYaRick/re-tube/releases/latest/download/retube.user.js';
+const pagesScriptUrl = 'https://kyarick.github.io/re-tube/retube.user.js';
+
+const commands = {
+  pwsh: `irm ${pagesScriptUrl} | scb`,
+  macos: `curl -fsSL ${pagesScriptUrl} | pbcopy`,
+  linux: `curl -fsSL ${pagesScriptUrl} | xclip -selection clipboard`,
+};
+
+const copy =
+  lang === 'uk'
+    ? {
+        title: 'Швидке встановлення',
+        subtitle:
+          'Violentmonkey або Tampermonkey відкриють інсталятор. Для Enhancer скопіюйте код в один клік.',
+        installBtn: 'Встановити в 1 клік (.user.js)',
+        copyBtn: 'Скопіювати скрипт',
+        copiedBtn: 'Скопійовано!',
+        copiedStatus: 'Код скопійовано. Вставте його у Custom script в Enhancer for YouTube.',
+        copyError: 'Не вдалося скопіювати автоматично. Використайте команду нижче або посилання.',
+        oneLinerLabel: 'Ванлайнер у терміналі (копіює в буфер обміну)',
+        copyCmdBtn: 'Копіювати',
+      }
+    : {
+        title: 'Quick install',
+        subtitle:
+          'Violentmonkey and Tampermonkey open the installer directly. For Enhancer, copy the script in one click.',
+        installBtn: 'Install in 1 click (.user.js)',
+        copyBtn: 'Copy latest script',
+        copiedBtn: 'Copied!',
+        copiedStatus: 'Copied to clipboard. Paste into Custom script in Enhancer for YouTube.',
+        copyError: 'Clipboard copy failed. Use the terminal command below or open the script link.',
+        oneLinerLabel: 'Terminal one-liner (copies script to clipboard)',
+        copyCmdBtn: 'Copy',
+      };
+---
+
+<section
+  class="rt-quick-install not-content"
+  data-rt-qi
+  data-copied-btn={copy.copiedBtn}
+  data-copied-status={copy.copiedStatus}
+  data-copy-error={copy.copyError}
+>
+  <div class="rt-qi-head">
+    <div>
+      <p class="rt-qi-title">{copy.title}</p>
+      <p class="rt-qi-sub">{copy.subtitle}</p>
+    </div>
+    <span class="rt-qi-version">v{pkg.version}</span>
+  </div>
+
+  <div class="rt-qi-actions">
+    <a class="rt-qi-btn rt-qi-btn--primary" href={releaseUrl}>
+      {copy.installBtn}
+    </a>
+    <button
+      type="button"
+      class="rt-qi-btn rt-qi-btn--secondary"
+      data-rt-copy-script
+      data-url={scriptPath}
+      data-default-label={copy.copyBtn}
+    >
+      {copy.copyBtn}
+    </button>
+    <span class="rt-qi-status" data-rt-status role="status" aria-live="polite"></span>
+  </div>
+
+  <div class="rt-qi-cli">
+    <div class="rt-qi-cli-top">
+      <span class="rt-qi-cli-label">{copy.oneLinerLabel}</span>
+      <div class="rt-qi-shells" role="group" aria-label="Shell">
+        <button type="button" class="rt-qi-shell" data-rt-shell="pwsh" data-cmd={commands.pwsh} aria-pressed="true">
+          PowerShell
+        </button>
+        <button type="button" class="rt-qi-shell" data-rt-shell="macos" data-cmd={commands.macos} aria-pressed="false">
+          macOS
+        </button>
+        <button type="button" class="rt-qi-shell" data-rt-shell="linux" data-cmd={commands.linux} aria-pressed="false">
+          Linux
+        </button>
+      </div>
+    </div>
+    <div class="rt-qi-code-row">
+      <code class="rt-qi-code" data-rt-cmd>{commands.pwsh}</code>
+      <button
+        type="button"
+        class="rt-qi-copy-cmd"
+        data-rt-copy-cmd
+        data-default-label={copy.copyCmdBtn}
+      >
+        {copy.copyCmdBtn}
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-rt-qi]')) {
+      const copyScriptBtn = root.querySelector<HTMLButtonElement>('[data-rt-copy-script]');
+      const statusEl = root.querySelector<HTMLElement>('[data-rt-status]');
+      const cmdCodeEl = root.querySelector<HTMLElement>('[data-rt-cmd]');
+      const copyCmdBtn = root.querySelector<HTMLButtonElement>('[data-rt-copy-cmd]');
+      const shellBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-rt-shell]'));
+
+      const copiedBtnLabel = root.dataset.copiedBtn || 'Copied!';
+      const copiedStatusLabel = root.dataset.copiedStatus || 'Copied!';
+      const copyErrorLabel = root.dataset.copyError || 'Copy failed';
+
+      let scriptTimer = 0;
+      let cmdTimer = 0;
+
+      copyScriptBtn?.addEventListener('click', async () => {
+        const url = copyScriptBtn.dataset.url;
+        const defaultLabel = copyScriptBtn.dataset.defaultLabel || 'Copy script';
+        if (!url) return;
+
+        copyScriptBtn.disabled = true;
+        if (statusEl) statusEl.textContent = '';
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+          await navigator.clipboard.writeText(text);
+          copyScriptBtn.textContent = copiedBtnLabel;
+          if (statusEl) statusEl.textContent = copiedStatusLabel;
+          clearTimeout(scriptTimer);
+          scriptTimer = window.setTimeout(() => {
+            copyScriptBtn.textContent = defaultLabel;
+          }, 2500);
+        } catch {
+          if (statusEl) statusEl.textContent = copyErrorLabel;
+        } finally {
+          copyScriptBtn.disabled = false;
+        }
+      });
+
+      for (const btn of shellBtns) {
+        btn.addEventListener('click', () => {
+          const cmd = btn.dataset.cmd;
+          if (!cmd || !cmdCodeEl) return;
+          for (const other of shellBtns) {
+            other.setAttribute('aria-pressed', String(other === btn));
+          }
+          cmdCodeEl.textContent = cmd;
+        });
+      }
+
+      copyCmdBtn?.addEventListener('click', async () => {
+        const cmd = cmdCodeEl?.textContent?.trim();
+        const defaultLabel = copyCmdBtn.dataset.defaultLabel || 'Copy';
+        if (!cmd) return;
+        try {
+          if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+          await navigator.clipboard.writeText(cmd);
+          copyCmdBtn.textContent = copiedBtnLabel;
+          clearTimeout(cmdTimer);
+          cmdTimer = window.setTimeout(() => {
+            copyCmdBtn.textContent = defaultLabel;
+          }, 2000);
+        } catch {
+          if (statusEl) statusEl.textContent = copyErrorLabel;
+        }
+      });
+    }
+  })();
+</script>
