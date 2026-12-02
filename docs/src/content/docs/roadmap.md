@@ -3,6 +3,12 @@ title: Roadmap
 description: What is done and what comes next.
 ---
 
+## ✅ Done in 0.2.0
+
+- Quick install card with 1-click `.user.js`, 1-click **Copy latest script**, and terminal one-liners (PowerShell, macOS, Linux).
+- Theme-aware light and dark settings screenshots, responsive image variants, and click-to-zoom lightbox.
+- Fixed `<kbd>` alignment and border contrast across the documentation site; updated Architecture docs.
+
 ## ✅ Done in 0.1.0
 
 - New name, logo and settings window with tabs, search and presets.

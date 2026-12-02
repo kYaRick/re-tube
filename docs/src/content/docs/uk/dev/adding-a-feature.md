@@ -8,7 +8,7 @@ description: Контракт модуля фічі та покрокова ін
 1. Створіть `src/features/<name>/index.ts` та, за потреби, `style.css`.
 2. Експортуйте один об'єкт через `defineFeature()`.
 3. Додайте його до `src/features/index.ts`. Позиція визначає порядок викликів `pass()`.
-4. Винесіть нові селектори YouTube до `src/core/selectors.ts`.
+4. Зберігайте селектори YouTube у модулі фічі або в `src/core/config.ts` (спільний реєстр `src/core/selectors.ts` заплановано в roadmap).
 5. Додайте unit-тест для чистої логіки та E2E-сценарій для поведінки на сторінці.
 6. Опишіть функцію у `docs/src/content/docs/features.md` та `docs/src/content/docs/uk/features.md`.
 

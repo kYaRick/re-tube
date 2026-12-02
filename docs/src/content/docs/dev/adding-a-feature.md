@@ -8,7 +8,7 @@ description: The feature contract and the steps to add one.
 1. Create `src/features/<name>/index.ts` and, if needed, `style.css`.
 2. Export one `defineFeature()` object.
 3. Add it to `src/features/index.ts`. The position sets the order of `pass()` calls.
-4. Put new YouTube selectors in `src/core/selectors.ts`.
+4. Keep YouTube selectors in the feature module or `src/core/config.ts` (a shared `src/core/selectors.ts` registry is planned).
 5. Add a unit test for pure logic and an e2e scenario for page behaviour.
 6. Describe the feature in `docs/src/content/docs/features.md`.
 
