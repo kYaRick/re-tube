@@ -3,7 +3,18 @@ title: Налаштування
 description: Вікно налаштувань Re-Tube, гарячі клавіші та місце збереження.
 ---
 
-![Вікно налаштувань Re-Tube](../../../assets/screens/settings-dark.png)
+import { Image } from 'astro:assets';
+import ThemedImage from '../../../components/ThemedImage.astro';
+import settingsDark from '../../../assets/screens/settings-dark.png';
+import settingsLight from '../../../assets/screens/settings-light.png';
+import settingsSearch from '../../../assets/screens/settings-search.png';
+
+<ThemedImage
+  dark={settingsDark}
+  light={settingsLight}
+  sizes="(max-width: 50rem) 100vw, 720px"
+  alt="Вікно налаштувань Re-Tube"
+/>
 
 ## 🔓 Як відкрити
 
@@ -21,7 +32,12 @@ description: Вікно налаштувань Re-Tube, гарячі клаві�
 
 Пошук показує збіги з усіх розділів одночасно. Розділи без збігів тьмяніють.
 
-![Пошук по розділах](../../../assets/screens/settings-search.png)
+<Image
+  src={settingsSearch}
+  widths={[480, 960, 1440]}
+  sizes="(max-width: 50rem) 100vw, 720px"
+  alt="Пошук по розділах"
+/>
 
 | Розділ | За що відповідає |
 |---|---|
