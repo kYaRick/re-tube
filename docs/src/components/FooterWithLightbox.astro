@@ -1,0 +1,61 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+---
+
+<Default />
+
+<dialog class="rt-lightbox" aria-label="Image preview">
+  <div class="rt-lightbox-frame">
+    <button type="button" class="rt-lightbox-close" aria-label="Close">×</button>
+    <img class="rt-lightbox-img" alt="" />
+    <p class="rt-lightbox-caption" hidden></p>
+  </div>
+</dialog>
+
+<script>
+  (() => {
+    const dialog = document.querySelector<HTMLDialogElement>('dialog.rt-lightbox');
+    if (!dialog) return;
+
+    const preview = dialog.querySelector<HTMLImageElement>('.rt-lightbox-img');
+    const caption = dialog.querySelector<HTMLParagraphElement>('.rt-lightbox-caption');
+    const closeBtn = dialog.querySelector<HTMLButtonElement>('.rt-lightbox-close');
+    if (!preview || !caption || !closeBtn) return;
+
+    const close = () => {
+      if (dialog.open) dialog.close();
+    };
+
+    closeBtn.addEventListener('click', close);
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) close();
+    });
+    dialog.addEventListener('close', () => {
+      preview.removeAttribute('src');
+      preview.alt = '';
+      caption.textContent = '';
+      caption.hidden = true;
+    });
+
+    document.addEventListener('click', (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLImageElement)) return;
+      if (!target.closest('.sl-markdown-content')) return;
+      if (target.closest('a') || target.hasAttribute('data-no-zoom')) return;
+
+      const src = target.currentSrc || target.src;
+      if (!src) return;
+
+      preview.src = src;
+      preview.alt = target.alt || '';
+      if (target.alt) {
+        caption.textContent = target.alt;
+        caption.hidden = false;
+      } else {
+        caption.textContent = '';
+        caption.hidden = true;
+      }
+      dialog.showModal();
+    });
+  })();
+</script>

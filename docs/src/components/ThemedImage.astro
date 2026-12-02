@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  dark: ImageMetadata;
+  light: ImageMetadata;
+  alt: string;
+  widths?: number[];
+  sizes?: string;
+}
+
+const {
+  dark,
+  light,
+  alt,
+  widths = [480, 960, 1440],
+  sizes = '(max-width: 50rem) 100vw, 1080px',
+} = Astro.props;
+---
+
+<div class="rt-themed-image">
+  <Image src={dark} alt={alt} widths={widths} sizes={sizes} class="rt-img-dark" />
+  <Image src={light} alt={alt} widths={widths} sizes={sizes} class="rt-img-light" />
+</div>
