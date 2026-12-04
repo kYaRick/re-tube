@@ -4,6 +4,12 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-04
+
+### Fixed
+- Removed the 76px `#page-manager` top margin and `#masthead-container` padding in fullscreen mode so the video player and bottom controls stay aligned in the viewport.
+- Hid the floating navigation toolbar when a descendant element is in `:fullscreen`.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

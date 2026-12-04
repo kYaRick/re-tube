@@ -1,6 +1,6 @@
 {
   "name": "retube",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Classic YouTube watch layout with Fluent-style cards, comment tools, feed clean-up and a responsive grid",
   "license": "GPL-3.0-only",
