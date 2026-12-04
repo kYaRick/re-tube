@@ -320,7 +320,7 @@ html.ytc-no-shorts
 }
 
 /* ---------- Floating Masthead & Search Box ---------- */
-html.ytc-sec-cards #masthead-container {
+html.ytc-sec-cards ytd-app:not([fullscreen]):not([masthead-hidden]) #masthead-container {
   padding: 8px 12px 0 !important;
   background: transparent !important;
   box-sizing: border-box !important;
@@ -434,10 +434,13 @@ html.ytc-sec-cards
 }
 
 /* ---------- Page & Grid Spacing (Card Optimization) ---------- */
-html.ytc-sec-cards ytd-app {
+html.ytc-sec-cards:not(:fullscreen):not(:has(:fullscreen))
+  ytd-app:not([fullscreen]):not([masthead-hidden]):not(:has(ytd-watch-flexy[fullscreen])) {
   --ytd-masthead-height: 76px !important;
 }
-html.ytc-sec-cards #page-manager {
+html.ytc-sec-cards:not(:fullscreen):not(:has(:fullscreen))
+  ytd-app:not([fullscreen]):not([masthead-hidden]):not(:has(ytd-watch-flexy[fullscreen]))
+  #page-manager {
   margin-top: var(--ytd-masthead-height, 76px) !important;
 }
 /* Space between cards comes only from YouTube's item margin: its width formula
@@ -1291,7 +1294,8 @@ html:not(.ytc-portrait) .ytc-nav .ytc-nav-related,
 html:not(.ytc-on-watch) .ytc-nav,
 html.ytc-panel-open .ytc-nav,
 ytd-app[fullscreen] ~ .ytc-nav,
-html:fullscreen .ytc-nav {
+html:fullscreen .ytc-nav,
+html:has(:fullscreen) .ytc-nav {
   display: none;
 }
 .ytc-nav button {
