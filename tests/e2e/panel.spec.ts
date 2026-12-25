@@ -27,7 +27,7 @@ test('settings panel matches v2.9.0', async ({ browser }) => {
   );
   const current = await panelFacts(await browser.newPage(), userscriptInitScript());
   expect(current.groups).toBe(legacy.groups); // the preset lives in the header, not in a section
-  expect(current.switches).toBe(legacy.switches + 7); // animations, ambient, subscriptions window, command palette, fullWidth, bootSplash, collapsibleGuide
+  expect(current.switches).toBe(legacy.switches + 10); // animations, ambient, subscriptions window, command palette, fullWidth, bootSplash, collapsibleGuide, 3 winter sub-toggles
   // v2.9.0 never rendered the shortcut rows (nested arrays passed to h()); ReTube does
   const shortcuts = [
     'Open or close settings',
@@ -36,13 +36,16 @@ test('settings panel matches v2.9.0', async ({ browser }) => {
     'Jump to recommendations (portrait)',
     'Close settings or clear comment search',
   ];
-  // ReTube adds the animations, ambient, subscriptions window, command palette, fullWidth, bootSplash, collapsibleGuide and winterEffects rows
+  // ReTube adds the animations, ambient, subscriptions window, command palette, fullWidth, bootSplash, collapsibleGuide, winterEffects and 3 winter sub-toggle rows
   const added = [
     'Use full screen width',
     'Collapsible left sidebar',
     'Animations',
     'Loading overlay',
     'Winter effects',
+    'Masthead lights',
+    'Snow caps on cards',
+    'Ambient snowfall',
     'Ambient glow around the player',
     'Subscriptions window',
     'Command palette',

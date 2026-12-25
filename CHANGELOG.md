@@ -6,10 +6,14 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [0.3.1] - 2026-12-25
 
+### Added
+- Added separate toggles under **Appearance > Winter effects** for **Masthead lights** (`winterGarland`), **Snow caps on cards** (`winterSnowCaps`), and **Ambient snowfall** (`winterSnowfall`).
+
 ### Changed
 - Replaced the masthead hamburger button (`#guide-button`) with the draggable `>` sidebar edge tab across both browse and watch pages when **Collapsible left sidebar** is enabled.
 
 ### Fixed
+- Extended **Use full screen width** (`fullWidth`) to individual channel pages (`ytd-browse[page-subtype="channels"]`), removing YouTube's 318px side padding on `#page-header` and `1308px` max-width cap on channel tabs and grids.
 - Reset `left: 0` on fixed playlist, Watch later, Liked videos, and course side headers (`ytd-playlist-sidebar-renderer`, `ytd-playlist-header-renderer`, `yt-page-header-renderer`) so they no longer overlap video thumbnails and sort controls when the left sidebar is collapsed.
 - Hid the duplicate `#guide-wrapper > #header` / `#guide-content > #header` logo bar inside the slide-out sidebar drawer on narrow viewports and watch pages, and cleared `#guide-wrapper` / `#guide-spacer` vertical offsets so the menu aligns under the masthead.
 

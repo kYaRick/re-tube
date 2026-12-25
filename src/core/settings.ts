@@ -5,7 +5,7 @@ import { isWinterActive } from './util';
 export const STORE_KEY = CONFIG.storageKey;
 export const SETTINGS_VERSION = 5;
 
-export const isOn = (v: unknown): boolean => !!v && v !== 'never';
+export const isOn = (v: unknown): boolean => !!v && v !== 'never' && v !== 'off';
 
 export const depActive = (dep: string, S: Record<string, any>): boolean => {
   const parts = String(dep).split('=');
@@ -112,7 +112,10 @@ export function applyRootClasses(): void {
   }
   root.classList.toggle('ytc-on-watch', isWatch());
   if (!isWatch() || !S.classicLayout) root.classList.remove('ytc-hide-siderail');
-  root.classList.toggle('ytc-winter', isWinterActive(S.winterEffects));
+  const winter = isWinterActive(S.winterEffects);
+  root.classList.toggle('ytc-winter', winter);
+  root.classList.toggle('ytc-winter-caps', winter && !!S.winterSnowCaps);
+  root.classList.toggle('ytc-winter-fall', winter && !!S.winterSnowfall);
   if (!S.collapsibleGuide) root.classList.remove('ytc-guide-open');
   root.style.setProperty('--ytc-accent', S.accent);
   root.style.setProperty('--ytc-portrait-max', `${CONFIG.portraitMaxWidth}px`);

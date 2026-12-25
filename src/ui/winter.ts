@@ -46,22 +46,26 @@ function buildGarland(): HTMLElement {
 }
 
 export function syncWinterEffects(): void {
-  if (!isWinterActive(state.S.winterEffects)) {
-    garlandEl?.remove();
-    garlandEl = null;
-    snowEl?.remove();
-    snowEl = null;
-    return;
-  }
+  const active = isWinterActive(state.S.winterEffects);
 
   const masthead = document.querySelector('ytd-masthead');
-  if (masthead && (!garlandEl || !garlandEl.isConnected)) {
-    garlandEl = buildGarland();
-    masthead.append(garlandEl);
+  if (active && state.S.winterGarland && masthead) {
+    if (!garlandEl || !garlandEl.isConnected) {
+      garlandEl = buildGarland();
+      masthead.append(garlandEl);
+    }
+  } else {
+    garlandEl?.remove();
+    garlandEl = null;
   }
 
-  if (document.body && (!snowEl || !snowEl.isConnected)) {
-    snowEl = h('div', { class: 'ytc-winter-snow', 'aria-hidden': 'true' });
-    document.body.append(snowEl);
+  if (active && state.S.winterSnowfall && document.body) {
+    if (!snowEl || !snowEl.isConnected) {
+      snowEl = h('div', { class: 'ytc-winter-snow', 'aria-hidden': 'true' });
+      document.body.append(snowEl);
+    }
+  } else {
+    snowEl?.remove();
+    snowEl = null;
   }
 }

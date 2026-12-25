@@ -849,6 +849,31 @@ html.ytc-related-grid
   margin: 0 0 10px !important;
 }
 
+/* ---------- Full-width channel pages ---------- */
+html.ytc-full-width ytd-browse[page-subtype="channels"] ytd-two-column-browse-results-renderer {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  padding: 0 24px !important;
+  margin: 0 !important;
+}
+html.ytc-full-width
+  ytd-browse[page-subtype="channels"]
+  :is(#page-header, yt-page-header-renderer, #tabs-inner-container, ytd-section-list-renderer) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+html.ytc-full-width ytd-browse[page-subtype="channels"] #page-header {
+  padding-left: 24px !important;
+  padding-right: 24px !important;
+}
+html.ytc-full-width ytd-browse[page-subtype="channels"] #primary {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+
 /* ---------- Video grid (home, subscriptions, channels) ---------- */
 html.ytc-grid ytd-browse ytd-rich-grid-row,
 html.ytc-grid ytd-browse ytd-rich-grid-row > #contents {
@@ -2539,7 +2564,7 @@ html:not([dark]) .ytc-winter-wire {
 }
 
 /* Snow cap on video cards (inset from rounded corners so no corner halos appear) */
-html.ytc-winter
+html.ytc-winter-caps
   :is(
     ytd-rich-item-renderer[rendered-from-rich-grid],
     ytd-browse[page-subtype="channels"] :is(ytd-grid-video-renderer, ytd-rich-item-renderer),
@@ -2547,7 +2572,7 @@ html.ytc-winter
   ) {
   position: relative;
 }
-html.ytc-winter
+html.ytc-winter-caps
   :is(
     ytd-rich-item-renderer[rendered-from-rich-grid],
     ytd-browse[page-subtype="channels"] :is(ytd-grid-video-renderer, ytd-rich-item-renderer),
@@ -2573,10 +2598,11 @@ html.ytc-winter
 }
 
 /* Top snow edge on watch section cards (inset from 16px corners) */
-html.ytc-winter.ytc-sec-cards :is(ytd-watch-metadata, ytd-comments#comments, [data-ytc-sec-card]) {
+html.ytc-winter-caps.ytc-sec-cards :is(ytd-watch-metadata, ytd-comments#comments, [data-ytc-sec-card]) {
   position: relative;
 }
-html.ytc-winter.ytc-sec-cards :is(ytd-watch-metadata, ytd-comments#comments, [data-ytc-sec-card])::after {
+html.ytc-winter-caps.ytc-sec-cards
+  :is(ytd-watch-metadata, ytd-comments#comments, [data-ytc-sec-card])::after {
   content: "";
   position: absolute;
   top: 0;
@@ -2596,6 +2622,9 @@ html.ytc-winter.ytc-sec-cards :is(ytd-watch-metadata, ytd-comments#comments, [da
 }
 
 /* Browse-only ambient snowfall */
+html:not(.ytc-winter-fall) .ytc-winter-snow {
+  display: none !important;
+}
 .ytc-winter-snow {
   position: fixed;
   inset: 0;
