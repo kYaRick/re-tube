@@ -522,13 +522,16 @@ html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide {
   pointer-events: none !important;
 }
 html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #scrim,
-html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #guide-wrapper > #header {
+html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #guide-wrapper > #header,
+html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #guide-content > #header {
   display: none !important;
 }
 html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #guide-spacer {
   display: block !important;
   flex: none !important;
   height: var(--ytd-masthead-height, 76px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #guide-wrapper {
   position: relative !important;
@@ -537,6 +540,8 @@ html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #guide-wrapper {
   flex-direction: column !important;
   height: auto !important;
   max-height: 100vh !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #guide-content {
   position: relative !important;
