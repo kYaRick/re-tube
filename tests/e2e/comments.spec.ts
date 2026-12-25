@@ -52,3 +52,36 @@ test('same result as v2.9.0', async ({ page }) => {
   const current = await run(page2, userscriptInitScript());
   expect(current).toEqual(legacy);
 });
+
+test('recycled comment clears revealed state and reset settings clears word filters', async ({ page }) => {
+  await page.route('https://www.youtube.com/**', (r) =>
+    r.fulfill({ contentType: 'text/html; charset=utf-8', body: PAGE }),
+  );
+  await page.addInitScript(
+    `localStorage.setItem('ytc:settings:v2', JSON.stringify({ highlightWords: 'nice' }));`,
+  );
+  await page.addInitScript(userscriptInitScript());
+  await page.goto('https://www.youtube.com/watch?v=x');
+  await page.waitForTimeout(1000);
+
+  const bot = page.locator('ytd-comment-view-model').nth(4);
+  await expect(bot).toHaveAttribute('data-ytc-hidden', '');
+  await page.locator('.ytc-hidden-note').click();
+  await expect(bot).toHaveAttribute('data-ytc-revealed', '');
+
+  // Simulate YouTube recycling the same comment element for different spam content
+  await page.evaluate(() => {
+    const el = document.querySelectorAll('ytd-comment-view-model')[4];
+    if (!el) return;
+    const text = el.querySelector('#content-text');
+    if (text) text.textContent = 'write me on whatsapp +380123456789';
+  });
+  await expect(bot).not.toHaveAttribute('data-ytc-revealed', '');
+
+  // Reset settings must clear highlightWords without requiring reload
+  const fan = page.locator('ytd-comment-view-model').nth(1);
+  await expect(fan).toHaveAttribute('data-ytc-mark', 'match');
+  await page.keyboard.press('Alt+Shift+KeyY');
+  await page.getByRole('button', { name: 'Reset settings' }).click();
+  await expect(fan).not.toHaveAttribute('data-ytc-mark', 'match');
+});

@@ -30,5 +30,7 @@ describe('presets', () => {
     expect(new Set(PRESET_KEYS).size).toBe(PRESET_KEYS.length);
     expect(PRESETS.performance).not.toEqual(PRESETS.balanced);
     expect(PRESETS.balanced).not.toEqual(PRESETS.beauty);
+    expect(PRESETS.performance.winterEffects).toBe('off');
+    expect(PRESETS.balanced.winterEffects).toBe('auto');
   });
 });

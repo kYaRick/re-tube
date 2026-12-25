@@ -42,3 +42,19 @@ test('presets and actions are listed; Esc closes', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('.ytc-cmd-box')).toHaveCount(0);
 });
+
+test('ArrowUp wraps cleanly and mousemove updates selection in-place', async ({ page }) => {
+  await page.keyboard.press('Control+KeyK');
+  const items = page.locator('.ytc-cmd');
+  const count = await items.count();
+  expect(count).toBeGreaterThan(2);
+
+  await page.keyboard.press('ArrowUp');
+  await expect(items.nth(count - 1)).toHaveAttribute('aria-selected', 'true');
+
+  const secondHandle = await items.nth(1).elementHandle();
+  await items.nth(1).hover();
+  await expect(items.nth(1)).toHaveAttribute('aria-selected', 'true');
+  const stillConnected = await page.evaluate((el) => !!el?.isConnected, secondHandle);
+  expect(stillConnected).toBe(true);
+});

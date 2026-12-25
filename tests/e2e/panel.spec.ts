@@ -27,7 +27,7 @@ test('settings panel matches v2.9.0', async ({ browser }) => {
   );
   const current = await panelFacts(await browser.newPage(), userscriptInitScript());
   expect(current.groups).toBe(legacy.groups); // the preset lives in the header, not in a section
-  expect(current.switches).toBe(legacy.switches + 4); // animations, ambient, subscriptions window, command palette
+  expect(current.switches).toBe(legacy.switches + 7); // animations, ambient, subscriptions window, command palette, fullWidth, bootSplash, collapsibleGuide
   // v2.9.0 never rendered the shortcut rows (nested arrays passed to h()); ReTube does
   const shortcuts = [
     'Open or close settings',
@@ -36,8 +36,17 @@ test('settings panel matches v2.9.0', async ({ browser }) => {
     'Jump to recommendations (portrait)',
     'Close settings or clear comment search',
   ];
-  // ReTube adds the animations, ambient and subscriptions window rows
-  const added = ['Animations', 'Ambient glow around the player', 'Subscriptions window', 'Command palette'];
+  // ReTube adds the animations, ambient, subscriptions window, command palette, fullWidth, bootSplash, collapsibleGuide and winterEffects rows
+  const added = [
+    'Use full screen width',
+    'Collapsible left sidebar',
+    'Animations',
+    'Loading overlay',
+    'Winter effects',
+    'Ambient glow around the player',
+    'Subscriptions window',
+    'Command palette',
+  ];
   expect(current.titles.filter((t) => !shortcuts.includes(t ?? '') && !added.includes(t ?? ''))).toEqual(
     legacy.titles,
   );
@@ -80,4 +89,19 @@ test('window: Re-Tube title, tabs and search across sections', async ({ page }) 
 
   await page.keyboard.press('Escape');
   await expect(page.locator('.ytc-panel')).toBeHidden();
+});
+
+test('numeric stepper adjusts threshold and saves to localStorage', async ({ page }) => {
+  await panelFacts(page, userscriptInitScript());
+  await page.locator('.ytc-tab', { hasText: 'Comments' }).click();
+  const row = page.locator('.ytc-row', { hasText: '"Popular" threshold' });
+  const input = row.locator('input.ytc-num');
+  await expect(input).toHaveValue('100');
+
+  await row.getByRole('button', { name: 'Increase "Popular" threshold' }).click();
+  await expect(input).toHaveValue('110');
+  expect(await page.evaluate(() => localStorage.getItem('ytc:settings:v2'))).toContain('"warmLikes":110');
+
+  await row.getByRole('button', { name: 'Decrease "Popular" threshold' }).click();
+  await expect(input).toHaveValue('100');
 });
