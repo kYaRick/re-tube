@@ -4,6 +4,30 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-25
+
+### Added
+- Added a collapsible left sidebar (`collapsibleGuide`, enabled by default under Home feed) on browse pages with a vertically draggable edge tab fused to the floating guide card.
+- Added seasonal winter effects (`winterEffects`, Auto in Dec-Feb and off in Performance preset): subtle frost and snow caps on cards, masthead fairy-light garland, and browse-only snowfall.
+- Added a full-width watch page option (`fullWidth`, enabled by default under Watch page) to remove empty side gutters and align with the masthead while guarding fullscreen, theater, and portrait modes.
+- Added a brief frosted blur-to-sharp loading overlay (`bootSplash`, toggleable under Appearance) at `document-start` with faster initial layout settling so YouTube's intermediate layout rebuild is hidden.
+
+### Changed
+- Changed default settings to hide Shorts (`hideShorts: true`) and set minimum video grid card width to 230px (`gridCardWidth: 230`).
+
+### Fixed
+- Hid the stray inner scrollbar and bottom blank flex space in the floating left sidebar card (`ytd-guide-renderer`), and dimmed grid card `⋮` menu buttons until hover.
+- Replaced native numeric spin buttons in the settings panel with themed Fluent steppers (fixes bright OS spinners in Firefox dark mode).
+- Shifted Enhancer for YouTube top-right and top-left floating mini-players below the masthead when **Make room for extension toolbars** is enabled.
+- Locked new YouTube 2026 side-rail and watch-metadata experiment flags (`web_side_rail_persistent_panels`, `web_side_rail_hide_below_player_description`, `web_enable_top_right_watch_metadata`, `web_watch_video_details_*`, `kevlar_watch_grid`, plus dynamic `web_side_rail_*` locking) and added synchronous `window.ytcfg` / `window.yt` property traps at `document-start`.
+- Kept `.ytSideRailViewModelHost` visible when no inline description is rendered under the video (fixes missing video descriptions when running late, such as in Enhancer for YouTube Custom script).
+- Switched theme CSS injection to `theme.css?inline` with `MutationObserver` fallback at `document-start` and `id="ytc-style"`.
+- Restored `.ytc-ext-spacer` insertion in `fitExtensionToolbars()` and decoupled `extToolbarStyle` from `extToolbarSpace`.
+- Fixed `markExtraSectionCards()` to clear `data-ytc-sec-card` when `cardLayout` leaves `sections` and skip template/spacer nodes.
+- Fixed `ensureShowAll()` to unhide comments when `collapseComments` is turned off, and preserved `K`/`тис.`/`млн` suffixes in `commentCountLabel()`.
+- Reset recycled-node caches (`data-ytc-revealed`, `notAsk`, `labelChecked`, `headingCache`, `expandedFor`) across SPA navigation and recompiled keyword lists after settings Reset/Import.
+- Fixed command palette `ArrowUp` wrap for >50 commands, updated selection in-place on hover, ignored Re-Tube modals/styles in `MutationObserver`, and removed redundant `collectChannels()` scans on pointer events.
+
 ## [0.2.1] - 2026-12-04
 
 ### Fixed
