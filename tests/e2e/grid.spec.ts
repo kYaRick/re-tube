@@ -118,5 +118,6 @@ test('collapsible sidebar tab toggles drawer and persists vertical drag position
 
   await page.goto('https://www.youtube.com/watch?v=demo');
   await page.waitForTimeout(300);
-  await expect(page.locator('.ytc-guide-tab')).toHaveCount(0);
+  await expect(page.locator('.ytc-guide-tab')).toBeVisible();
+  await expect(page.locator('ytd-masthead #guide-button')).toBeHidden();
 });

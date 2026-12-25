@@ -113,7 +113,7 @@ export function applyRootClasses(): void {
   root.classList.toggle('ytc-on-watch', isWatch());
   if (!isWatch() || !S.classicLayout) root.classList.remove('ytc-hide-siderail');
   root.classList.toggle('ytc-winter', isWinterActive(S.winterEffects));
-  if (!S.collapsibleGuide || isWatch()) root.classList.remove('ytc-guide-open');
+  if (!S.collapsibleGuide) root.classList.remove('ytc-guide-open');
   root.style.setProperty('--ytc-accent', S.accent);
   root.style.setProperty('--ytc-portrait-max', `${CONFIG.portraitMaxWidth}px`);
   root.classList.toggle('ytc-reveal', !!(S.fluent && S.fluentReveal));

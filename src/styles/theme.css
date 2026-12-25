@@ -515,33 +515,36 @@ html.ytc-sec-cards.ytc-on-watch tp-yt-app-drawer#guide #guide-spacer {
 }
 
 /* ---------- Collapsible left guide dock & draggable edge tab ---------- */
-html.ytc-guide-dock:not(.ytc-on-watch) ytd-app {
+html.ytc-guide-dock ytd-masthead #guide-button {
+  display: none !important;
+}
+html.ytc-guide-dock ytd-app {
   --ytd-persistent-guide-width: 0px !important;
   --ytd-mini-guide-width: 0px !important;
 }
-html.ytc-guide-dock:not(.ytc-on-watch) ytd-app ytd-page-manager#page-manager {
+html.ytc-guide-dock ytd-app ytd-page-manager#page-manager {
   margin-left: 0 !important;
 }
-html.ytc-guide-dock:not(.ytc-on-watch) ytd-mini-guide-renderer {
+html.ytc-guide-dock ytd-mini-guide-renderer {
   display: none !important;
 }
-html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide {
+html.ytc-guide-dock tp-yt-app-drawer#guide {
   z-index: 2040 !important;
   pointer-events: none !important;
 }
-html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #scrim,
-html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #guide-wrapper > #header,
-html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #guide-content > #header {
+html.ytc-guide-dock tp-yt-app-drawer#guide #scrim,
+html.ytc-guide-dock tp-yt-app-drawer#guide #guide-wrapper > #header,
+html.ytc-guide-dock tp-yt-app-drawer#guide #guide-content > #header {
   display: none !important;
 }
-html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #guide-spacer {
+html.ytc-guide-dock tp-yt-app-drawer#guide #guide-spacer {
   display: block !important;
   flex: none !important;
   height: var(--ytd-masthead-height, 76px) !important;
   margin: 0 !important;
   padding: 0 !important;
 }
-html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #guide-wrapper {
+html.ytc-guide-dock tp-yt-app-drawer#guide #guide-wrapper {
   position: relative !important;
   inset: auto !important;
   display: flex !important;
@@ -551,7 +554,7 @@ html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #guide-wrapper {
   margin: 0 !important;
   padding: 0 !important;
 }
-html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #guide-content {
+html.ytc-guide-dock tp-yt-app-drawer#guide #guide-content {
   position: relative !important;
   display: block !important;
   flex: 0 1 auto !important;
@@ -560,7 +563,7 @@ html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #guide-content {
   overflow: visible !important;
   scrollbar-width: none !important;
 }
-html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #guide-inner-content {
+html.ytc-guide-dock tp-yt-app-drawer#guide #guide-inner-content {
   position: relative !important;
   display: block !important;
   flex: 0 1 auto !important;
@@ -570,12 +573,12 @@ html.ytc-guide-dock:not(.ytc-on-watch) tp-yt-app-drawer#guide #guide-inner-conte
   overflow: visible !important;
   scrollbar-width: none !important;
 }
-html.ytc-guide-dock:not(.ytc-on-watch)
+html.ytc-guide-dock
   tp-yt-app-drawer#guide
   :is(#contentContainer, #guide-content, #guide-inner-content)::-webkit-scrollbar {
   display: none;
 }
-html.ytc-guide-dock:not(.ytc-on-watch) ytd-guide-renderer {
+html.ytc-guide-dock ytd-guide-renderer {
   display: flex !important;
   flex-direction: column !important;
   width: 232px !important;
@@ -587,18 +590,18 @@ html.ytc-guide-dock:not(.ytc-on-watch) ytd-guide-renderer {
   border: 1px solid color-mix(in srgb, var(--ytc-accent) 50%, var(--ytc-stroke-strong)) !important;
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55) !important;
 }
-html.ytc-guide-dock:not(.ytc-on-watch) ytd-guide-renderer #sections {
+html.ytc-guide-dock ytd-guide-renderer #sections {
   flex: 1 0 auto !important;
 }
-html.ytc-guide-dock:not(.ytc-on-watch) ytd-guide-renderer #footer {
+html.ytc-guide-dock ytd-guide-renderer #footer {
   flex: none !important;
   margin-top: auto !important;
   padding-bottom: 12px !important;
 }
-html.ytc-guide-dock:not(.ytc-on-watch):not(.ytc-guide-open) tp-yt-app-drawer#guide {
+html.ytc-guide-dock:not(.ytc-guide-open) tp-yt-app-drawer#guide {
   visibility: hidden !important;
 }
-html.ytc-guide-dock:not(.ytc-on-watch):not(.ytc-guide-open) tp-yt-app-drawer#guide #contentContainer {
+html.ytc-guide-dock:not(.ytc-guide-open) tp-yt-app-drawer#guide #contentContainer {
   position: fixed !important;
   top: 0 !important;
   bottom: 0 !important;
@@ -615,16 +618,16 @@ html.ytc-guide-dock:not(.ytc-on-watch):not(.ytc-guide-open) tp-yt-app-drawer#gui
     transform 0.22s var(--ytc-ease, ease),
     opacity 0.18s ease;
 }
-html.ytc-guide-dock:not(.ytc-on-watch).ytc-guide-open tp-yt-app-drawer#guide {
+html.ytc-guide-dock.ytc-guide-open tp-yt-app-drawer#guide {
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
 }
-html.ytc-guide-dock:not(.ytc-on-watch).ytc-guide-open ytd-guide-renderer {
+html.ytc-guide-dock.ytc-guide-open ytd-guide-renderer {
   visibility: visible !important;
   opacity: 1 !important;
 }
-html.ytc-guide-dock:not(.ytc-on-watch).ytc-guide-open tp-yt-app-drawer#guide #contentContainer {
+html.ytc-guide-dock.ytc-guide-open tp-yt-app-drawer#guide #contentContainer {
   position: fixed !important;
   top: 0 !important;
   bottom: 0 !important;
@@ -691,7 +694,6 @@ html.ytc-guide-open .ytc-guide-tab {
 html.ytc-guide-open .ytc-guide-tab-icon {
   transform: rotate(180deg);
 }
-html.ytc-on-watch .ytc-guide-tab,
 html.ytc-panel-open .ytc-guide-tab,
 html.ytc-channels-open .ytc-guide-tab,
 html:fullscreen .ytc-guide-tab,

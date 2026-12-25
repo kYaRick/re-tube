@@ -6,6 +6,9 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [0.3.1] - 2026-12-25
 
+### Changed
+- Replaced the masthead hamburger button (`#guide-button`) with the draggable `>` sidebar edge tab across both browse and watch pages when **Collapsible left sidebar** is enabled.
+
 ### Fixed
 - Hid the duplicate `#guide-wrapper > #header` / `#guide-content > #header` logo bar inside the slide-out sidebar drawer on narrow viewports and watch pages, and cleared `#guide-wrapper` / `#guide-spacer` vertical offsets so the menu aligns under the masthead.
 

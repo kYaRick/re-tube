@@ -1,5 +1,5 @@
 import { h, icon } from '../core/dom';
-import { isWatch, state } from '../core/settings';
+import { state } from '../core/settings';
 
 const TAB_Y_KEY = 'ytc:guide-tab-y';
 const MIN_TOP_PX = 84;
@@ -88,7 +88,7 @@ function ensureGuideStamped(): void {
 }
 
 function setGuideOpen(open: boolean): void {
-  const next = !!state.S.collapsibleGuide && !isWatch() && open;
+  const next = !!state.S.collapsibleGuide && open;
   if (next) ensureGuideStamped();
   document.documentElement.classList.toggle('ytc-guide-open', next);
   tabBtn?.setAttribute('aria-expanded', String(next));
@@ -101,7 +101,7 @@ function setGuideOpen(open: boolean): void {
 }
 
 export function ensureGuideTab(): void {
-  if (!state.S.collapsibleGuide || isWatch() || !document.body) {
+  if (!state.S.collapsibleGuide || !document.body) {
     tabBtn?.remove();
     tabBtn = null;
     setGuideOpen(false);
@@ -177,7 +177,7 @@ export function installCollapsibleGuide(): void {
   document.addEventListener(
     'click',
     (e) => {
-      if (!state.S.collapsibleGuide || isWatch() || bypassGuideClick) return;
+      if (!state.S.collapsibleGuide || bypassGuideClick) return;
       const target = e.target as Element | null;
       if (!target?.closest('#guide-button')) return;
       e.preventDefault();
