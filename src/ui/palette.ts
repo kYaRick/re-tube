@@ -103,6 +103,14 @@ export function openPalette(): void {
     closePalette();
     cmd.run();
   };
+  const updateSelection = () => {
+    const rows = list.children;
+    for (let i = 0; i < rows.length; i++) {
+      rows[i]?.setAttribute('aria-selected', String(i === index));
+    }
+    list.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  };
+
   const render = () => {
     list.replaceChildren(
       ...shown.slice(0, 50).map((cmd, i) =>
@@ -116,7 +124,7 @@ export function openPalette(): void {
             onmousemove: () => {
               if (index === i) return;
               index = i;
-              render();
+              updateSelection();
             },
           },
           h('span', { class: 'ytc-cmd-title' }, cmd.title),
@@ -155,9 +163,10 @@ export function openPalette(): void {
       closePalette();
     } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      if (!shown.length) return;
-      index = (index + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % Math.min(shown.length, 50);
-      render();
+      const cap = Math.min(shown.length, 50);
+      if (!cap) return;
+      index = (index + (e.key === 'ArrowDown' ? 1 : -1) + cap) % cap;
+      updateSelection();
     } else if (e.key === 'Enter') {
       e.preventDefault();
       run(shown[index]);

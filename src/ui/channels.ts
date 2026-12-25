@@ -228,7 +228,10 @@ export function openChannels(): void {
 /** Captures clicks on the "Show more" row before YouTube expands the list. */
 export function installChannelsModal(): void {
   const wanted = (e: Event) =>
-    !!state.S.channelsModal && isChannelsTrigger(e.target) && collectChannels().length > 0;
+    !!state.S.channelsModal &&
+    e.target instanceof Element &&
+    isChannelsTrigger(e.target) &&
+    !!channelSection(e.target);
 
   // YouTube reacts to its own tap gesture (pointer/mouse down and up), not only to click.
   // Listening on window in the capture phase runs before YouTube's document listeners.
