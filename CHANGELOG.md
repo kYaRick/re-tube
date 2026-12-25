@@ -7,7 +7,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 ## [0.3.1] - 2026-12-25
 
 ### Fixed
-- Hid the duplicate `#guide-content > #header` logo bar inside the slide-out sidebar drawer on narrow viewports and cleared `#guide-wrapper` / `#guide-spacer` vertical offsets so the menu aligns under the masthead.
+- Hid the duplicate `#guide-wrapper > #header` / `#guide-content > #header` logo bar inside the slide-out sidebar drawer on narrow viewports and watch pages, and cleared `#guide-wrapper` / `#guide-spacer` vertical offsets so the menu aligns under the masthead.
 
 ## [0.3.0] - 2026-12-25
 

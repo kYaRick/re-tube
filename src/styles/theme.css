@@ -505,6 +505,14 @@ html.ytc-sec-cards
   background: transparent !important;
   --app-drawer-content-container-background-color: transparent;
 }
+html.ytc-sec-cards tp-yt-app-drawer#guide :is(#guide-wrapper > #header, #guide-content > #header) {
+  display: none !important;
+}
+html.ytc-sec-cards.ytc-on-watch tp-yt-app-drawer#guide #guide-spacer {
+  display: block !important;
+  flex: none !important;
+  height: var(--ytd-masthead-height, 76px) !important;
+}
 
 /* ---------- Collapsible left guide dock & draggable edge tab ---------- */
 html.ytc-guide-dock:not(.ytc-on-watch) ytd-app {
