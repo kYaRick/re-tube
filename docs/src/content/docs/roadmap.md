@@ -3,6 +3,12 @@ title: Roadmap
 description: What is done and what comes next.
 ---
 
+## ✅ Done in 0.3.0
+
+- Side-rail guard keeps `.ytSideRailViewModelHost` visible when no inline description is rendered (fixes missing descriptions in Enhancer for YouTube).
+- Safe `document-start` CSS injection via `theme.css?inline` and late-injection diagnostics.
+- Restored `.ytc-ext-spacer` for extension toolbars, `markExtraSectionCards` cleanup, `commentCountLabel` suffixes (`K`/`тис.`), SPA cache resets, and command palette navigation fixes.
+
 ## ✅ Done in 0.2.0
 
 - Quick install card with 1-click `.user.js`, 1-click **Copy latest script**, and terminal one-liners (PowerShell, macOS, Linux).

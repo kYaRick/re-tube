@@ -77,6 +77,10 @@ If the script does not run, open the Tampermonkey details page in the browser ex
 Enhancer keeps a copy of the code. When a new Re-Tube version comes out, paste the new `retube.user.js` again and press **Save**. Your settings stay.
 </Aside>
 
+<Aside type="note" title="Classic layout limitation">
+Enhancer runs Custom scripts after page load instead of `document-start`, so **Classic layout** cannot disable YouTube's side-rail experiment. Re-Tube keeps the side rail visible so the video description stays accessible. Use Violentmonkey or Tampermonkey for the full Classic layout.
+</Aside>
+
 <Aside type="note" title="Security notice">
 Enhancer shows a red warning on this card. Re-Tube is open source: you can read the code on [GitHub](https://github.com/kYaRick/re-tube) before you paste it.
 </Aside>
