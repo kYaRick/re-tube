@@ -37,3 +37,16 @@ export function stableStringify(value: unknown): string {
 }
 
 export const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Meteorological winter (December, January, February). */
+export function isWinterSeason(now: Date = new Date()): boolean {
+  const m = now.getMonth();
+  return m === 11 || m === 0 || m === 1;
+}
+
+/** Resolves whether seasonal winter effects should be active. */
+export function isWinterActive(setting: unknown, now: Date = new Date()): boolean {
+  if (setting === 'on') return true;
+  if (setting === 'off' || setting === false) return false;
+  return isWinterSeason(now);
+}

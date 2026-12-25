@@ -1,5 +1,6 @@
 import { CONFIG, DEFAULTS } from '../core/config';
 import { h, icon, isTyping, logoIcon, scrollToComments, scrollToRelated, scrollToVideo } from '../core/dom';
+import { injectedLate } from '../core/flags';
 import { applyPreset, detectPreset, PRESET_LABELS, type PresetId } from '../core/presets';
 import {
   applyRootClasses,
@@ -11,15 +12,18 @@ import {
 } from '../core/settings';
 
 let onSettingsChangedCallback: ((key: string) => void) | null = null;
+let onSettingsReplacedCallback: (() => void) | null = null;
 let schedulePassCallback: ((delay?: number) => void) | null = null;
 let diagnosticsCollector: (() => Record<string, any>) | null = null;
 
 export function setRuntimeCallbacks(callbacks: {
   onSettingsChanged: (key: string) => void;
+  onSettingsReplaced?: () => void;
   schedulePass: (delay?: number) => void;
   collectDiagnostics: () => Record<string, any>;
 }): void {
   onSettingsChangedCallback = callbacks.onSettingsChanged;
+  onSettingsReplacedCallback = callbacks.onSettingsReplaced ?? null;
   schedulePassCallback = callbacks.schedulePass;
   diagnosticsCollector = callbacks.collectDiagnostics;
 }
@@ -126,7 +130,9 @@ export const SECTIONS = [
         key: 'classicLayout',
         type: 'bool',
         title: 'Classic layout',
-        hint: 'Description and comments under the video, recommendations on the right',
+        hint: injectedLate
+          ? 'Description and comments under the video, recommendations on the right. Started after page load (e.g. Enhancer): use Violentmonkey or Tampermonkey for Classic layout'
+          : 'Description and comments under the video, recommendations on the right',
         reload: true,
       },
       {
@@ -134,6 +140,12 @@ export const SECTIONS = [
         type: 'bool',
         title: 'Compact spacing',
         hint: 'Less empty space between blocks',
+      },
+      {
+        key: 'fullWidth',
+        type: 'bool',
+        title: 'Use full screen width',
+        hint: 'Removes the empty side margins on the watch page so the player and recommendations fill the window',
       },
       {
         key: 'autoExpand',
@@ -157,7 +169,7 @@ export const SECTIONS = [
         key: 'extToolbarSpace',
         type: 'bool',
         title: 'Make room for extension toolbars',
-        hint: 'Toolbars that extensions add under the player no longer cover the title',
+        hint: 'Toolbars and floating mini-players from extensions no longer cover the header or title',
       },
       {
         key: 'extToolbarStyle',
@@ -201,6 +213,7 @@ export const SECTIONS = [
         type: 'num',
         title: '"Popular" threshold',
         hint: 'Likes, at least',
+        step: 10,
         dependsOn: 'likeChips',
       },
       {
@@ -208,6 +221,7 @@ export const SECTIONS = [
         type: 'num',
         title: '"Top" threshold',
         hint: 'Likes, at least',
+        step: 50,
         dependsOn: 'likeChips',
       },
       {
@@ -250,6 +264,12 @@ export const SECTIONS = [
     icon: 'home',
     tint: ['#4fe3cf', '#0d9488'],
     items: [
+      {
+        key: 'collapsibleGuide',
+        type: 'bool',
+        title: 'Collapsible left sidebar',
+        hint: 'Hides the left sidebar behind a draggable edge tab to fit more videos per row',
+      },
       {
         key: 'channelsModal',
         type: 'bool',
@@ -398,6 +418,23 @@ export const SECTIONS = [
         hint: 'Transitions on cards, buttons and the panel',
       },
       {
+        key: 'bootSplash',
+        type: 'bool',
+        title: 'Loading overlay',
+        hint: 'Covers the page briefly while YouTube finishes building the layout',
+      },
+      {
+        key: 'winterEffects',
+        type: 'choice',
+        title: 'Winter effects',
+        hint: 'Frost, snow caps on cards, and masthead lights (Auto turns on Dec-Feb; off in Performance)',
+        options: [
+          ['auto', 'Auto (winter)'],
+          ['on', 'Always on'],
+          ['off', 'Off'],
+        ],
+      },
+      {
         key: 'ambientMode',
         type: 'bool',
         title: 'Ambient glow around the player',
@@ -543,26 +580,74 @@ function buildControl(item: any): HTMLElement | HTMLElement[] | null {
   }
 
   if (item.type === 'num') {
+    const min = item.min ?? 1;
+    const max = item.max ?? Number.POSITIVE_INFINITY;
+    const step = item.step ?? 1;
+
+    const input = h('input', {
+      type: 'number',
+      class: 'ytc-num',
+      'aria-label': item.title,
+      min: String(min),
+      max: item.max != null ? String(item.max) : null,
+      step: String(step),
+      value: String(S[item.key]),
+      onkeydown: (e: Event) => e.stopPropagation(),
+    }) as HTMLInputElement;
+
+    const decBtn = h(
+      'button',
+      {
+        type: 'button',
+        class: 'ytc-num-btn',
+        'aria-label': `Decrease ${item.title}`,
+      },
+      '\u2212',
+    ) as HTMLButtonElement;
+
+    const incBtn = h(
+      'button',
+      {
+        type: 'button',
+        class: 'ytc-num-btn',
+        'aria-label': `Increase ${item.title}`,
+      },
+      '+',
+    ) as HTMLButtonElement;
+
+    const syncButtons = (n: number): void => {
+      decBtn.disabled = n <= min;
+      incBtn.disabled = n >= max;
+    };
+
+    const commit = (raw: number): void => {
+      const n = Math.min(max, Math.max(min, raw));
+      input.value = String(n);
+      state.S[item.key] = n;
+      syncButtons(n);
+      onSettingChanged(item.key);
+    };
+
+    input.addEventListener('change', () => {
+      const parsed = Number.parseInt(input.value, 10);
+      commit(Number.isNaN(parsed) ? (DEFAULTS as any)[item.key] : parsed);
+    });
+    decBtn.addEventListener('click', () => {
+      const cur = Number.parseInt(input.value, 10);
+      commit((Number.isNaN(cur) ? (DEFAULTS as any)[item.key] : cur) - step);
+    });
+    incBtn.addEventListener('click', () => {
+      const cur = Number.parseInt(input.value, 10);
+      commit((Number.isNaN(cur) ? (DEFAULTS as any)[item.key] : cur) + step);
+    });
+
+    syncButtons(Number(S[item.key]));
+
     return h(
-      'label',
+      'div',
       { class: 'ytc-row', 'data-depends-on': item.dependsOn, 'data-disabled': disabled },
       rowText(item),
-      h('input', {
-        type: 'number',
-        class: 'ytc-num',
-        min: String(item.min ?? 1),
-        max: item.max != null ? String(item.max) : null,
-        step: String(item.step ?? 1),
-        value: String(S[item.key]),
-        onkeydown: (e: Event) => e.stopPropagation(),
-        onchange: (e: any) => {
-          const parsed = Number.parseInt(e.target.value, 10) || (DEFAULTS as any)[item.key];
-          const n = Math.min(item.max ?? Number.POSITIVE_INFINITY, Math.max(item.min ?? 1, parsed));
-          e.target.value = String(n);
-          state.S[item.key] = n;
-          onSettingChanged(item.key);
-        },
-      }),
+      h('div', { class: 'ytc-num-wrap' }, decBtn, input, incBtn),
     );
   }
 
@@ -922,6 +1007,7 @@ export function setPreset(id: PresetId): void {
 export function replaceSettings(next: Record<string, any>): void {
   state.S = next;
   saveSettings();
+  onSettingsReplacedCallback?.();
   state.settingsRev++;
   state.gridColumnsNow = 0;
   applyRootClasses();
@@ -1034,11 +1120,11 @@ export function ensureNav(): void {
 
 export function commentCountLabel(): string {
   const el = document.querySelector(
-    'ytd-comments#comments ytd-comments-header-renderer #count .count-text, ytd-comments#comments ytd-comments-header-renderer yt-formatted-string.count-text',
+    'ytd-comments#comments ytd-comments-header-renderer #count .count-text, ytd-comments#comments ytd-comments-header-renderer yt-formatted-string.count-text, ytd-comments-header-renderer #count',
   );
-  const text = el?.textContent || '';
-  const match = text.match(/[\d\s.,\u00a0]+/);
-  return match ? match[0].trim() : '';
+  const raw = (el?.textContent || '').replace(/\u00a0/g, ' ');
+  const match = raw.match(/\d[\d\s.,]*\s*(k|тис\.?|тыс\.?|m|млн|b|млрд)?/i);
+  return match ? match[0].replace(/\s+/g, ' ').trim() : '';
 }
 
 export function updateNavCount(): void {

@@ -1,5 +1,6 @@
 import { CONFIG, DEFAULTS } from './config';
 import { detectPreset } from './presets';
+import { isWinterActive } from './util';
 
 export const STORE_KEY = CONFIG.storageKey;
 export const SETTINGS_VERSION = 5;
@@ -41,6 +42,9 @@ export function loadSettings(): Record<string, any> {
 export const ROOT_CLASSES: Record<string, string> = {
   classicLayout: 'ytc-classic',
   compact: 'ytc-compact',
+  fullWidth: 'ytc-full-width',
+  collapsibleGuide: 'ytc-guide-dock',
+  extToolbarSpace: 'ytc-ext-space',
   compactRelated: 'ytc-compact-related',
   dimWatched: 'ytc-dim-watched',
   hideShorts: 'ytc-no-shorts',
@@ -58,6 +62,8 @@ export interface AppState {
   searchQuery: string;
   commentsExpanded: boolean;
   lastPortrait: boolean | null;
+  lastFullWidth: boolean | null;
+  lastCollapsibleGuide: boolean | null;
   settingsRev: number;
   /** Bumped on every page change that is not ReTube's own; steps that only read the DOM skip a pass without it */
   domRev: number;
@@ -73,6 +79,8 @@ export const state: AppState = {
   searchQuery: '',
   commentsExpanded: false,
   lastPortrait: null,
+  lastFullWidth: null,
+  lastCollapsibleGuide: null,
   settingsRev: 0,
   domRev: 0,
   navigatedAt: Date.now(),
@@ -103,6 +111,9 @@ export function applyRootClasses(): void {
     root.classList.toggle(cls, !!S[key]);
   }
   root.classList.toggle('ytc-on-watch', isWatch());
+  if (!isWatch() || !S.classicLayout) root.classList.remove('ytc-hide-siderail');
+  root.classList.toggle('ytc-winter', isWinterActive(S.winterEffects));
+  if (!S.collapsibleGuide || isWatch()) root.classList.remove('ytc-guide-open');
   root.style.setProperty('--ytc-accent', S.accent);
   root.style.setProperty('--ytc-portrait-max', `${CONFIG.portraitMaxWidth}px`);
   root.classList.toggle('ytc-reveal', !!(S.fluent && S.fluentReveal));
@@ -118,6 +129,8 @@ export function applyRootClasses(): void {
   root.style.setProperty('--ytc-reveal', `${CONFIG.fluent.revealRadius}px`);
 
   const portrait = isPortraitActive();
+  const fullWidth = !!S.fullWidth;
+  const collapsibleGuide = !!S.collapsibleGuide;
   root.classList.toggle('ytc-portrait', portrait);
   root.classList.toggle('ytc-related-grid', portrait && S.portraitGrid);
   const collapseMode = S.collapseComments === 'always' || (S.collapseComments === 'portrait' && portrait);
@@ -125,8 +138,15 @@ export function applyRootClasses(): void {
     'ytc-comments-collapsed',
     collapseMode && !state.commentsExpanded && !state.searchQuery,
   );
-  if (portrait !== state.lastPortrait) {
+  if (
+    portrait !== state.lastPortrait ||
+    fullWidth !== state.lastFullWidth ||
+    collapsibleGuide !== state.lastCollapsibleGuide
+  ) {
+    if (collapsibleGuide !== state.lastCollapsibleGuide) state.gridColumnsNow = 0;
     state.lastPortrait = portrait;
+    state.lastFullWidth = fullWidth;
+    state.lastCollapsibleGuide = collapsibleGuide;
     requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
   }
 }

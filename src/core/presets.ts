@@ -16,6 +16,7 @@ export const PRESET_KEYS = [
   'dimWatched',
   'likeChips',
   'ambientMode',
+  'winterEffects',
 ] as const;
 
 export const PRESETS: Record<PresetId, Record<(typeof PRESET_KEYS)[number], boolean | string>> = {
@@ -30,6 +31,7 @@ export const PRESETS: Record<PresetId, Record<(typeof PRESET_KEYS)[number], bool
     dimWatched: false,
     likeChips: false,
     ambientMode: false,
+    winterEffects: 'off',
   },
   balanced: {
     fluent: true,
@@ -41,6 +43,7 @@ export const PRESETS: Record<PresetId, Record<(typeof PRESET_KEYS)[number], bool
     dimWatched: true,
     likeChips: true,
     ambientMode: true,
+    winterEffects: 'auto',
   },
   // Everything on, including the light that follows the cursor
   beauty: {
@@ -53,6 +56,7 @@ export const PRESETS: Record<PresetId, Record<(typeof PRESET_KEYS)[number], bool
     dimWatched: true,
     likeChips: true,
     ambientMode: true,
+    winterEffects: 'auto',
   },
 };
 

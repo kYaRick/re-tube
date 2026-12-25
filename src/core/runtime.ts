@@ -1,4 +1,5 @@
 import { installChannelsModal } from '../ui/channels';
+import { ensureGuideTab, installCollapsibleGuide } from '../ui/guide';
 import { installPalette } from '../ui/palette';
 import {
   commentCountLabel,
@@ -8,8 +9,11 @@ import {
   setRuntimeCallbacks,
   updateNavCount,
 } from '../ui/panel';
+import { isSplashActive, maybeDismissBootSplash, showNavSplash } from '../ui/splash';
+import { syncWinterEffects } from '../ui/winter';
 import { CONFIG } from './config';
 import { h, icon, prefersReducedMotion } from './dom';
+import { injectedAt, injectedLate } from './flags';
 import { applyRootClasses, isPortraitActive, isWatch, state } from './settings';
 import { escapeRe, parseCount, parseList } from './util';
 
@@ -43,6 +47,7 @@ export function channelOwnerPath(): string {
 }
 
 const hiddenNotes = new WeakMap<Element, HTMLElement>();
+const commentContentKey = new WeakMap<Element, string>();
 
 function setHidden(el: HTMLElement, hidden: boolean, reason: string): void {
   let note = hiddenNotes.get(el);
@@ -106,6 +111,11 @@ export function processComment(el: HTMLElement, owner: string): void {
 
   const lower = text.toLowerCase();
   const isCreator = !!owner && author === owner;
+  const contentKey = `${author}|${text.length}|${text.slice(0, 48)}`;
+  if (commentContentKey.has(el) && commentContentKey.get(el) !== contentKey) {
+    el.removeAttribute('data-ytc-revealed');
+  }
+  commentContentKey.set(el, contentKey);
 
   let mark = '';
   if (highlightList.length && highlightList.some((w) => lower.includes(w))) mark = 'match';
@@ -270,7 +280,18 @@ export function findCommentList(): CommentList | null {
 let showAllButton: HTMLButtonElement | null = null;
 
 export function ensureShowAll(): void {
+  const collapseActive =
+    state.S.collapseComments === 'always' || (state.S.collapseComments === 'portrait' && isPortraitActive());
   const list = findCommentList();
+  if (!collapseActive) {
+    if (showAllButton) showAllButton.hidden = true;
+    if (list) {
+      for (const el of list.container.querySelectorAll('[data-ytc-overflow]')) {
+        el.removeAttribute('data-ytc-overflow');
+      }
+    }
+    return;
+  }
   if (!list) return;
   const limit = Math.max(1, Number(state.S.portraitComments) | 0);
 
@@ -321,7 +342,7 @@ const isVisible = (el: HTMLElement): boolean =>
   el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
 
 // Buttons already read and found not to be Ask
-const notAsk = new WeakSet<Element>();
+let notAsk = new WeakSet<Element>();
 
 export function findNativeAsk(): {
   el: HTMLElement;
@@ -599,7 +620,7 @@ export function activeSectionRules(): { titles: string[]; selectors: string[] } 
 }
 
 // A section's heading does not change once it has text; only empty results are retried
-const headingCache = new WeakMap<Element, string>();
+let headingCache = new WeakMap<Element, string>();
 
 export function sectionHeading(el: Element): string {
   const cached = headingCache.get(el);
@@ -710,10 +731,29 @@ export function hideLabeled(): void {
 }
 
 /* =====================================================================
+ * Side-rail guard (only hide side rail when inline description is visible)
+ * ===================================================================== */
+
+export function hasInlineDescription(): boolean {
+  for (const el of document.querySelectorAll<HTMLElement>(
+    'ytd-watch-metadata #description, ytd-watch-metadata ytd-text-inline-expander',
+  )) {
+    if (isVisible(el) && el.getBoundingClientRect().height > 0) return true;
+  }
+  return false;
+}
+
+export function syncSideRail(): void {
+  const hide = !!state.S.classicLayout && isWatch() && hasInlineDescription();
+  document.documentElement.classList.toggle('ytc-hide-siderail', hide);
+}
+
+/* =====================================================================
  * Extension toolbars
  * ===================================================================== */
 
 export let extShift = 0;
+let extSpacer: HTMLElement | null = null;
 let extStyle: HTMLStyleElement | null = null;
 let extCss = '';
 
@@ -743,7 +783,7 @@ html.ytc-ext-bar :is(${sels}) {
   box-shadow: inset 0 0 0 1px var(--ytc-stroke), 0 4px 14px rgba(0, 0, 0, .14) !important;
 }
 html.ytc-fluent.ytc-ext-bar :is(${sels}) {
-  background-color: color-mix(in srgb, var(--ytc-raised) 70%, transparent) !important;
+  background-color: color-mix(in srgb, var(--ytc-raised) 92%, transparent) !important;
   backdrop-filter: blur(var(--ytc-blur)) saturate(140%) !important;
   -webkit-backdrop-filter: blur(var(--ytc-blur)) saturate(140%) !important;
 }`
@@ -756,41 +796,62 @@ html.ytc-fluent.ytc-ext-bar :is(${sels}) {
   if (!extStyle.isConnected) (document.head || document.documentElement).appendChild(extStyle);
   if (css !== extCss) extStyle.textContent = extCss = css;
 
-  if (!state.S.extToolbarSpace) {
-    root.classList.remove('ytc-ext-bar');
-    root.style.removeProperty('--ytc-ext-shift');
+  const bars = isWatch() ? extensionToolbars() : [];
+  root.classList.toggle('ytc-ext-bar', bars.length > 0);
+
+  const meta = document.querySelector<HTMLElement>('ytd-watch-flexy ytd-watch-metadata');
+  let shift = 0;
+  if (state.S.extToolbarSpace && meta && bars.length) {
+    const m = meta.getBoundingClientRect();
+    const naturalTop = m.top - extShift;
+    for (const bar of bars) {
+      if (meta.contains(bar) || getComputedStyle(bar).position === 'fixed') continue;
+      const r = bar.getBoundingClientRect();
+      const overlapsX = r.right > m.left && r.left < m.right;
+      if (!overlapsX || r.top > naturalTop + m.height) continue;
+      shift = Math.max(shift, Math.ceil(r.bottom - naturalTop + CONFIG.extensionToolbars.gap));
+    }
+  }
+  shift = Math.max(0, shift);
+
+  if (!shift || !meta) {
+    extSpacer?.remove();
     extShift = 0;
     return;
   }
-  const bars = extensionToolbars();
-  let shift = 0;
-  for (const b of bars) {
-    if (getComputedStyle(b).position === 'absolute') {
-      shift = Math.max(shift, b.offsetHeight + CONFIG.extensionToolbars.gap);
-    }
+  if (!extSpacer) extSpacer = h('div', { class: 'ytc-ext-spacer', 'aria-hidden': 'true' });
+  if (meta.previousElementSibling !== extSpacer) meta.before(extSpacer);
+  if (shift !== extShift) {
+    extShift = shift;
+    extSpacer.style.height = `${shift}px`;
   }
-  root.classList.toggle('ytc-ext-bar', shift > 0);
-  if (shift > 0) root.style.setProperty('--ytc-ext-shift', `${shift}px`);
-  else root.style.removeProperty('--ytc-ext-shift');
-  extShift = shift;
 }
 
 const OWN_CARD_SEL = 'ytd-watch-metadata, ytd-comments#comments, #related';
+const BELOW_SKIP_SEL =
+  'ytd-watch-metadata, ytd-comments, #related, .ytc-ext-spacer, .ytc-ask, script, style, link, template, dom-if, dom-repeat';
 
 export function markExtraSectionCards(): void {
-  if (state.S.cardLayout !== 'sections') return;
   const below = document.querySelector('ytd-watch-flexy #below');
   if (!below) return;
+  const extSels = CONFIG.extensionToolbars.selectors;
   for (const child of below.children) {
-    if (child.matches('.ytc-ask, style, script, link')) continue;
-    // YouTube wraps metadata and comments in plain divs; those blocks already have their own card
-    if (child.matches(OWN_CARD_SEL) || child.querySelector(OWN_CARD_SEL)) {
-      child.removeAttribute('data-ytc-sec-card');
-      continue;
+    let want =
+      state.S.cardLayout === 'sections' &&
+      !child.matches(BELOW_SKIP_SEL) &&
+      !child.querySelector(OWN_CARD_SEL);
+    if (want) {
+      want = !extSels.some((sel) => {
+        try {
+          return child.matches(sel);
+        } catch {
+          return false;
+        }
+      });
     }
-    if ((child as HTMLElement).offsetHeight > 40 && !child.hasAttribute('data-ytc-sec-card')) {
-      child.setAttribute('data-ytc-sec-card', '');
-    }
+    if (want) want = (child as HTMLElement).offsetHeight > 24 && isVisible(child as HTMLElement);
+    if (want) child.setAttribute('data-ytc-sec-card', '');
+    else child.removeAttribute('data-ytc-sec-card');
   }
 }
 
@@ -938,6 +999,10 @@ export function collectDiagnostics(): Record<string, any> {
   return {
     script: `ReTube ${__RETUBE_VERSION__}`,
     page: location.pathname,
+    injectedAt,
+    injectedLate,
+    hasInlineDescription: isWatch() ? hasInlineDescription() : null,
+    sideRailHidden: document.documentElement.classList.contains('ytc-hide-siderail'),
     settings,
     menuHasAsk: isWatch() ? menuHasAsk() : null,
     askCandidates: candidates,
@@ -1050,6 +1115,26 @@ export function collectDiagnostics(): Record<string, any> {
       position: getComputedStyle(el).position,
       height: el.offsetHeight,
     })),
+    efytMiniPlayer: document.body?.classList.contains('efyt-mini-player')
+      ? {
+          bodyClasses: document.body.className,
+          fixedControls: Array.from(document.querySelectorAll<HTMLElement>('body *'))
+            .filter((el) => {
+              const idCls = `${el.id} ${typeof el.className === 'string' ? el.className : ''}`;
+              const cs = getComputedStyle(el);
+              if (cs.position !== 'fixed' || cs.display === 'none') return false;
+              const r = el.getBoundingClientRect();
+              if (/efyt|mini|close|exit/i.test(idCls) && r.top < 120) return true;
+              return r.top < 110 && r.width > 0 && r.width <= 48 && r.height > 0 && r.height <= 48;
+            })
+            .slice(0, 12)
+            .map((el) => ({
+              path: cssPath(el),
+              top: Math.round(el.getBoundingClientRect().top),
+              right: Math.round(el.getBoundingClientRect().right),
+            })),
+        }
+      : null,
     spacer: extShift,
     below: (() => {
       const below = document.querySelector('ytd-watch-flexy #below');
@@ -1103,6 +1188,26 @@ export function collectDiagnostics(): Record<string, any> {
  * Pass scheduling and profiling
  * ===================================================================== */
 
+let prevSyncedPlayerKey = '';
+
+function syncPlayerSize(): void {
+  if (document.fullscreenElement) return;
+  const player = document.querySelector<HTMLElement>('ytd-watch-flexy #movie_player:not(.ytp-fullscreen)');
+  const video = player?.querySelector<HTMLVideoElement>('video.html5-main-video');
+  if (!player || !video || !video.videoWidth || !video.videoHeight) return;
+  const pr = player.getBoundingClientRect();
+  const vr = video.getBoundingClientRect();
+  if (pr.width <= 200 || pr.height <= 100 || vr.width <= 0) return;
+  const natRatio = video.videoWidth / video.videoHeight;
+  if (Math.abs(natRatio - pr.width / pr.height) >= 0.08) return;
+  if (Math.abs(pr.width - vr.width) <= 12) return;
+  const key = `${Math.round(pr.width)}x${Math.round(pr.height)}`;
+  if (key === prevSyncedPlayerKey) return;
+  prevSyncedPlayerKey = key;
+  (player as any).setSize?.();
+  requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+}
+
 type Step = {
   name: string;
   scope: 'all' | 'watch';
@@ -1114,7 +1219,11 @@ type Step = {
 // Order matters: it is the order of the v2.9.0 main loop
 const STEPS: Step[] = [
   { name: 'mastButton', scope: 'all', run: ensureMastButton },
+  { name: 'guideTab', scope: 'all', run: ensureGuideTab },
+  { name: 'winter', scope: 'all', run: syncWinterEffects },
   { name: 'nav', scope: 'all', run: ensureNav },
+  { name: 'sideRail', scope: 'watch', run: syncSideRail },
+  { name: 'playerSize', scope: 'watch', run: syncPlayerSize },
   { name: 'grid', scope: 'all', run: updateGrid },
   { name: 'hideSections', cached: true, scope: 'all', run: hideSections },
   { name: 'hideLabeled', cached: true, scope: 'all', run: hideLabeled },
@@ -1152,6 +1261,26 @@ const lastRun = new Map<string, string>();
 const IDLE_TIMEOUT_MS = 400;
 let passTimer: any = 0;
 
+function isInitialLayoutReady(): boolean {
+  if (document.readyState === 'loading' || !document.body) return false;
+  if (isWatch()) {
+    const meta = document.querySelector<HTMLElement>('ytd-watch-metadata');
+    const title = (meta?.querySelector('#title h1, h1')?.textContent || '').trim();
+    return Boolean(title.length > 0 && meta && meta.getBoundingClientRect().height > 40);
+  }
+  if (location.pathname === '/' || /^\/(?:feed\/|@|channel\/|c\/|user\/)/.test(location.pathname)) {
+    const grid = visibleRichGrid();
+    return Boolean(
+      grid &&
+        (state.S.gridMode === 'youtube' || state.gridColumnsNow > 0) &&
+        grid.querySelector(
+          'a#thumbnail[href], a[href^="/watch"], ytd-rich-item-renderer[rendered-from-rich-grid]',
+        ),
+    );
+  }
+  return Boolean(document.querySelector('ytd-page-manager') && document.readyState === 'complete');
+}
+
 export function schedulePass(delay = 300): void {
   if (passTimer) return;
   passTimer = setTimeout(() => {
@@ -1160,7 +1289,7 @@ export function schedulePass(delay = 300): void {
       passTimer = 0;
       pass();
     };
-    if (delay === 0 || !('requestIdleCallback' in window)) run();
+    if (delay <= 50 || !('requestIdleCallback' in window)) run();
     else (window as any).requestIdleCallback(run, { timeout: IDLE_TIMEOUT_MS });
   }, delay);
 }
@@ -1196,6 +1325,7 @@ export function pass(): void {
   perfTotal.passes++;
   perfTotal.total += took;
   perfTotal.max = Math.max(perfTotal.max, took);
+  if (isSplashActive()) maybeDismissBootSplash(isInitialLayoutReady());
 }
 
 /** Rounded copy of the profile for the diagnostics report. */
@@ -1217,6 +1347,7 @@ export function perfReport(): Record<string, unknown> {
 
 export function startRuntime(): void {
   installChannelsModal();
+  installCollapsibleGuide();
   installPalette();
   // Test hook: set localStorage ytc:debug=1 to read the report from window.__ytcDiag()
   if (localStorage.getItem('ytc:debug')) (window as any).__ytcDiag = collectDiagnostics;
@@ -1231,21 +1362,25 @@ export function startRuntime(): void {
       state.gridColumnsNow = 0;
       schedulePass(0);
     },
+    onSettingsReplaced: compileLists,
     schedulePass,
     collectDiagnostics,
   });
 
-  // Ignore changes made by ReTube itself (its own nodes, toasts, the panel): they cannot need a pass
+  // Ignore changes made by ReTube itself (its own nodes, modals, styles): they cannot need a pass
+  const OWN_ROOT_SEL =
+    '[class*="ytc-"], style#ytc-style, style#ytc-grid-style, style#ytc-section-style, style#ytc-ext-style';
+  const OWN_PARENT_SEL =
+    '.ytc-panel, .ytc-toast, .ytc-nav, .ytc-chan-modal, .ytc-cmd-root, .ytc-cmd-box, .ytc-splash, .ytc-guide-tab, .ytc-winter-garland, .ytc-winter-snow';
   const isOwn = (n: Node): boolean =>
-    n instanceof Element &&
-    (n.matches('[class*="ytc-"], style#ytc-style') || n.closest('.ytc-panel, .ytc-toast, .ytc-nav') !== null);
+    n instanceof Element && (n.matches(OWN_ROOT_SEL) || n.closest(OWN_PARENT_SEL) !== null);
   new MutationObserver((records) => {
     for (const r of records) {
-      if (r.target instanceof Element && r.target.closest('.ytc-panel, .ytc-toast')) continue;
+      if (r.target instanceof Element && r.target.closest(OWN_PARENT_SEL)) continue;
       const nodes = [...r.addedNodes, ...r.removedNodes];
       if (nodes.length && nodes.every(isOwn)) continue;
       state.domRev++;
-      schedulePass();
+      schedulePass(isSplashActive() ? 40 : 300);
       return;
     }
   }).observe(document.body, {
@@ -1255,18 +1390,37 @@ export function startRuntime(): void {
 
   const resizeObserver = new ResizeObserver(() => schedulePass(80));
   resizeObserver.observe(document.body);
+  let hostTries = 0;
   const watchHost = setInterval(() => {
     const manager = document.querySelector('ytd-page-manager');
-    if (manager) {
-      resizeObserver.observe(manager);
+    if (manager || ++hostTries >= 20) {
+      if (manager) resizeObserver.observe(manager);
       clearInterval(watchHost);
     }
   }, 500);
 
+  let lastWasWatch = isWatch();
+  window.addEventListener(
+    'yt-navigate-start',
+    (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      const nextUrl = String(detail?.endpoint?.commandMetadata?.webCommandMetadata?.url || detail?.url || '');
+      if (nextUrl && nextUrl.startsWith('/watch') !== lastWasWatch) showNavSplash();
+    },
+    true,
+  );
+
   window.addEventListener('yt-navigate-finish', () => {
+    lastWasWatch = isWatch();
     state.navigatedAt = Date.now();
     state.domRev++;
     state.commentsExpanded = false;
+    state.expandedFor = '';
+    prevSyncedPlayerKey = '';
+    notAsk = new WeakSet();
+    labelChecked = new WeakSet();
+    headingCache = new WeakMap();
+    if (askButton) askButton.title = 'Ask about this video';
     resetSearch();
     schedulePass(0);
   });
