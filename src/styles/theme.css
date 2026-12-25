@@ -525,6 +525,12 @@ html.ytc-guide-dock ytd-app {
 html.ytc-guide-dock ytd-app ytd-page-manager#page-manager {
   margin-left: 0 !important;
 }
+/* Playlist, Watch later, Liked videos, and course cards hardcode left: 240px (fixed) */
+html.ytc-guide-dock
+  ytd-browse
+  :is(ytd-playlist-sidebar-renderer, ytd-playlist-header-renderer, yt-page-header-renderer) {
+  left: 0 !important;
+}
 html.ytc-guide-dock ytd-mini-guide-renderer {
   display: none !important;
 }
